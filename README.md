@@ -1,6 +1,6 @@
 ## medislot-yogitha
 
-## TOOLS VERSIONS:
+## Tools Versions:
 - Python 3.15.2
 - node v26.13.1
 - npm 11.20.0
