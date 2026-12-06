@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date,datetime, timedelta
 
 def next_working_day(input_date):
     next_day = input_date + timedelta(days=1)
@@ -8,14 +8,10 @@ def next_working_day(input_date):
 
     return next_day
 
-
-# today = date.today()
-# result = next_working_day(today)
-
 input_date = input("Enter date (YYYY-MM-DD): ")
-
-input_date = date.fromisoformat(input_date)
-
+input_date= datetime.strptime(input_date, "%Y-%m-%d").date()
 result = next_working_day(input_date)
 
 print("Next working day:", result)
+
+
