@@ -1,5 +1,5 @@
-
-from appointments import Appointment, SlotAlreadyBookedError
+from exceptions import SlotAlreadyBookedError
+from appointments import Appointment
 
 
 class Clinic:

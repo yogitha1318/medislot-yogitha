@@ -2,7 +2,7 @@
 import doctor
 import patient
 import clinic
-from appointments import SlotAlreadyBookedError
+from exceptions import SlotAlreadyBookedError
 
 # Create clinic
 my_clinic = clinic.Clinic()

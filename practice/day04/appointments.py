@@ -1,6 +1,6 @@
 
-class SlotAlreadyBookedError(Exception):
-    pass
+# class SlotAlreadyBookedError(Exception):
+#     pass
 
 class Appointment:
     def __init__(self, appointment_id, patient, doctor, slot):
