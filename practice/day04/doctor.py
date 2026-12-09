@@ -1,3 +1,4 @@
+"""Module Defining the Doctor class for managing Doctor information"""
 
 class Doctor:
     def __init__(self, doctor_id, name, specialization, available_slots):

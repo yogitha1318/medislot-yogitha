@@ -1,6 +1,7 @@
 from exceptions import SlotAlreadyBookedError
 from appointments import Appointment
 
+"""Module defining the Clinic class for doctors, patients and appointments."""
 
 class Clinic:
     def __init__(self):
@@ -19,30 +20,17 @@ class Clinic:
         for doctor in self.doctors:
             doctor.display_details()
 
-    # def book(self, patient, doctor, slot):
-    #     if slot not in doctor.available_slots:
-    #         raise SlotAlreadyBookedError("Slot is not available!")
 
-    #     doctor.available_slots.remove(slot)
-
-    #     appointment = Appointment(
-    #         self.next_appointment_id, patient, doctor, slot
-    #     )
-
-    #     self.appointments.append(appointment)
-    #     self.next_appointment_id += 1
-
-    #     print("Appointment booked successfully!")
-
+    """Books Appointments for Patients with the doctors"""
     def book(self, doctor_id, patient_id):
-
         selected_doctor = None
         selected_patient = None
 
+        # Checking whether doctor is valid
         for d in self.doctors:
             if d.doctor_id == doctor_id:
                 selected_doctor = d
-
+        # Checking whether Patient is valid
         for p in self.patients:
             if p.patient_id == patient_id:
                 selected_patient = p
@@ -73,12 +61,14 @@ class Clinic:
 
         print("Appointment booked successfully!")
 
+    """Cancels Existing appointment """
     def cancel(self, appointment_id):
         for appointment in self.appointments:
             if (appointment.appointment_id == appointment_id
                     and appointment.status == "Booked"):
 
                 appointment.status = "Cancelled"
+
                 # Adding the cancelled slot into doctor available slots
                 appointment.doctor.available_slots.append(appointment.slot)
 
@@ -87,6 +77,7 @@ class Clinic:
 
         print("Appointment not found!")
 
+    """Reschedules the Existing Appointment with new slot"""
     def reschedule(self, appointment_id, new_slot):
         for appointment in self.appointments:
             if (appointment.appointment_id == appointment_id
@@ -106,7 +97,8 @@ class Clinic:
                 return
 
         print("Appointment not found!")
-
+    
+    """ To view all the scheduled appointments """
     def display_appointments(self):
         if not self.appointments:
             print("No appointments available")

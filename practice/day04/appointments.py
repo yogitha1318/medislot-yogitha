@@ -1,6 +1,5 @@
 
-# class SlotAlreadyBookedError(Exception):
-#     pass
+"""Appointment class Represents Medical Appointment between patient and Doctor"""
 
 class Appointment:
     def __init__(self, appointment_id, patient, doctor, slot):

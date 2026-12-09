@@ -1,8 +1,11 @@
+""" Starting Point for the Medislot - Clinic Appointment System """
+
 
 import doctor
 import patient
 import clinic
 from exceptions import SlotAlreadyBookedError
+
 
 # Create clinic
 my_clinic = clinic.Clinic()
@@ -17,7 +20,6 @@ doctor2 = doctor.Doctor(
     102, "Dr. Priya", "Dermatology",
     ["10:00", "10:15", "10:30"]
 )
-
 
 # Create patients
 patient1 = patient.Patient(1, "Anu", "9876543210")
@@ -47,32 +49,6 @@ while True:
     if choice == "1":
         my_clinic.display_doctors()
 
-    # elif choice == "2":
-    #     doctor_id = int(input("Enter Doctor ID: "))
-    #     patient_id = int(input("Enter Patient ID: "))
-
-    #     selected_doctor = None
-    #     selected_patient = None
-
-    #     for d in my_clinic.doctors:
-    #         if d.doctor_id == doctor_id:
-    #             selected_doctor = d
-
-    #     for p in my_clinic.patients:
-    #         if p.patient_id == patient_id:
-    #             selected_patient = p
-
-    #     if selected_doctor is None or selected_patient is None:
-    #         print("Invalid ID!")
-    #         continue
-
-    #     print("Available Slots:", selected_doctor.available_slots)
-    #     slot = input("Enter Slot: ")
-
-    #     try:
-    #         my_clinic.book(selected_patient, selected_doctor, slot)
-    #     except SlotAlreadyBookedError as e:
-    #         print(e)
     elif choice == "2":
 
         doctor_id = int(input("Enter Doctor ID: "))
