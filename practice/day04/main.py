@@ -1,12 +1,17 @@
 """ Starting Point for the Medislot - Clinic Appointment System """
 
-
+import logging
 import doctor
 import patient
 import clinic
 from exceptions import SlotAlreadyBookedError
 
+logging.basicConfig(level= logging.INFO, format = "%(asctime)s - %(levelname)s - %(name)s - %(message)s" )
 
+
+logger= logging.getLogger(__name__)
+
+logger.info("Medislot Application")
 # Create clinic
 my_clinic = clinic.Clinic()
 
@@ -58,6 +63,7 @@ while True:
             my_clinic.book(doctor_id, patient_id)
 
         except SlotAlreadyBookedError as e:
+            logger.warning("Booking failed: ")
             print(e)
 
     elif choice == "3":
@@ -77,8 +83,10 @@ while True:
         my_clinic.display_appointments()
 
     elif choice == "6":
+        logger.info("MediSlot application stopped")
         print("Thank you for using MediSlot!")
         break
 
     else:
-        print("Invalid choice!")
+        logger.warning("Invalid Choice")
+        # print("Invalid choice!")
