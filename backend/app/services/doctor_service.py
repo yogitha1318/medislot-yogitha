@@ -1,0 +1,143 @@
+import bcrypt
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session , selectinload
+
+from app.models.user import User
+from app.models.doctor import Doctor
+from app.schemas.doctor import DoctorCreate , DoctorUpdate
+
+def create_doctor(db: Session, doctor_data: DoctorCreate):
+
+    # Step 1: Check whether email already exists
+    existing_user = db.scalar(
+        select(User).where(User.email == doctor_data.email)
+    )
+
+    if existing_user:
+        raise ValueError("Email already registered")
+
+    try:
+        # Step 2: Hash the password
+        hashed_password = bcrypt.hashpw(
+            doctor_data.password.encode("utf-8"),
+            bcrypt.gensalt()
+        ).decode("utf-8")
+
+        # Step 3: Create user object
+        new_user = User(
+            name=doctor_data.name,
+            email=doctor_data.email,
+            password_hash=hashed_password,
+            role="doctor"
+        )
+
+        # Step 4: Add user to database session
+        db.add(new_user)
+
+        # Step 5: Generate user ID
+        db.flush()
+
+        # Step 6: Create doctor object
+        new_doctor = Doctor(
+            user_id=new_user.id,
+            specialization=doctor_data.specialization,
+            consultation_fee=doctor_data.consultation_fee
+        )
+
+        # Step 7: Add doctor to database session
+        db.add(new_doctor)
+
+        # Step 8: Commit both records
+        db.commit()
+
+        # Step 9: Refresh doctor data
+        db.refresh(new_doctor)
+
+        return new_doctor
+
+    except Exception:
+        db.rollback()
+        raise
+
+def get_all_doctors(db: Session):
+
+    doctors = db.scalars(
+        select(Doctor).options(selectinload(Doctor.user))
+    ).all()
+
+    return doctors
+
+def get_doctor_by_id(db: Session, doctor_id: int):
+
+    doctor = db.scalar(
+        select(Doctor)
+        .options(selectinload(Doctor.user))
+        .where(Doctor.id == doctor_id)
+    )
+
+    if doctor is None:
+        raise LookupError("Doctor not found")
+
+    return doctor
+
+
+def update_doctor(
+    db: Session,
+    doctor_id: int,
+    doctor_data: DoctorUpdate
+):
+
+    doctor = get_doctor_by_id(db, doctor_id)
+
+    update_data = doctor_data.model_dump(
+        exclude_unset=True,
+        exclude_none=True
+    )
+
+    # Update user information
+    if "name" in update_data:
+        doctor.user.name = update_data["name"]
+
+    if "email" in update_data:
+
+        existing_user = db.scalar(
+            select(User).where(
+                User.email == update_data["email"],
+                User.id != doctor.user_id
+            )
+        )
+
+        if existing_user:
+            raise ValueError("Email already registered")
+
+        doctor.user.email = update_data["email"]
+
+    # Update doctor information
+    if "specialization" in update_data:
+        doctor.specialization = update_data["specialization"]
+
+    if "consultation_fee" in update_data:
+        doctor.consultation_fee = update_data["consultation_fee"]
+
+    try:
+        db.commit()
+        db.refresh(doctor)
+
+    except Exception:
+        db.rollback()
+        raise
+
+    return doctor
+
+def delete_doctor(db: Session, doctor_id: int):
+
+    doctor = get_doctor_by_id(db, doctor_id)
+
+    try:
+        db.delete(doctor)
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
