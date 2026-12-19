@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-
+from app.models.user import User
+from app.core.dependencies import require_role
 from app.db.session import get_db
 from app.schemas.doctor import DoctorCreate, DoctorResponse, DoctorUpdate
 from app.services.doctor_service import (
@@ -10,6 +11,16 @@ from app.services.doctor_service import (
     update_doctor,
     delete_doctor
     )
+
+from datetime import date
+
+from sqlalchemy import select
+from sqlalchemy.orm import joinedload
+
+from app.models.doctor import Doctor
+from app.models.appointment import Appointment
+from app.schemas.appointment import AppointmentResponse
+from app.models.time_slot import TimeSlot
 
 
 router = APIRouter(
@@ -25,7 +36,8 @@ router = APIRouter(
 )
 def add_doctor(
     doctor_data: DoctorCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("admin"))
 ):
     try:
         new_doctor = create_doctor(db, doctor_data)
@@ -46,6 +58,43 @@ def read_all_doctors(
     db: Session = Depends(get_db)
 ):
     return get_all_doctors(db)
+
+
+@router.get(
+    "/me/schedule",
+    response_model=list[AppointmentResponse]
+)
+def read_my_schedule(
+    slot_date: date,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("doctor"))
+):
+    doctor = db.scalar(
+        select(Doctor).where(
+            Doctor.user_id == current_user.id
+        )
+    )
+
+    if doctor is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Doctor profile not found"
+        )
+
+    appointments = db.scalars(
+        select(Appointment)
+        .join(Appointment.slot)
+        .options(joinedload(Appointment.slot))
+        .where(
+            TimeSlot.doctor_id == doctor.id,
+            TimeSlot.slot_date == slot_date,
+            Appointment.status == "booked"
+        )
+        .order_by(TimeSlot.start_time)
+    ).unique().all()
+
+    return appointments
+
 
 
 @router.get(
@@ -72,7 +121,8 @@ def read_doctor(
 def edit_doctor(
     doctor_id: int,
     doctor_data: DoctorUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("admin"))
 ):
     try:
         return update_doctor(db, doctor_id, doctor_data)
@@ -95,7 +145,8 @@ def edit_doctor(
 )
 def remove_doctor(
     doctor_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("admin"))
 ):
     try:
         delete_doctor(db, doctor_id)

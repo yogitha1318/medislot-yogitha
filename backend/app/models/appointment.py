@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 
+from sqlalchemy import Index, text
 from datetime import datetime
 
 from sqlalchemy import (
@@ -36,7 +37,7 @@ class Appointment(Base):
     slot_id: Mapped[int] = mapped_column(
         BigInteger,
         ForeignKey("time_slots.id", ondelete="RESTRICT"),
-        unique=True,
+        # unique=True,
         nullable=False
     )
 
@@ -72,5 +73,11 @@ class Appointment(Base):
         CheckConstraint(
             "status IN ('booked', 'cancelled', 'completed')",
             name="check_appointment_status"
+        ),
+        Index(
+        "uq_appointments_booked_slot",
+        "slot_id",
+        unique=True,
+        postgresql_where=text("status = 'booked'")
         ),
     )
