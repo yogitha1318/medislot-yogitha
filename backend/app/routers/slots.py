@@ -18,6 +18,13 @@ from app.services.slot_service import (
     get_doctor_slots
 )
 
+from app.schemas.time_slot import TimeSlotUpdate
+
+from app.services.slot_service import (
+    update_slot,
+    delete_slot
+)
+
 
 router = APIRouter(
     prefix="/doctors",
@@ -71,5 +78,58 @@ def read_doctor_slots(
     except LookupError as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error)
+        )
+
+@router.put(
+    "/slots/{slot_id}",
+    response_model=TimeSlotResponse
+)
+def edit_slot(
+    slot_id: int,
+    slot_data: TimeSlotUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("admin"))
+):
+    try:
+        return update_slot(db, slot_id, slot_data)
+
+    except LookupError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        )
+
+
+@router.delete(
+    "/slots/{slot_id}"
+)
+def remove_slot(
+    slot_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("admin"))
+):
+    try:
+        delete_slot(db, slot_id)
+
+        return {
+            "message": "Time slot deleted successfully"
+        }
+
+    except LookupError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=409,
             detail=str(error)
         )

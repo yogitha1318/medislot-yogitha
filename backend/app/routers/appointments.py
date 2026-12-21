@@ -1,10 +1,11 @@
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query,status
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
 from app.models.user import User
 from app.core.dependencies import require_role
+from datetime import date
 
 from app.schemas.appointment import (
     AppointmentCreate,
@@ -16,8 +17,10 @@ from app.services.appointment_service import (
     book_appointment,
     get_my_appointments,
     cancel_appointment,
-    reschedule_appointment
+    reschedule_appointment,
+    get_filtered_appointments
 )
+
 
 
 router = APIRouter(
@@ -67,6 +70,38 @@ def read_my_appointments(
     return get_my_appointments(
         db,
         current_user.id
+    )
+
+@router.get(
+    "/",
+    response_model=list[AppointmentResponse]
+)
+def read_filtered_appointments(
+    status_filter: str | None = Query(
+        default=None,
+        alias="status",
+        pattern="^(booked|cancelled|completed)$"
+    ),
+    start_date: date | None = Query(default=None),
+    end_date: date | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=10, ge=1, le=50),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("admin"))
+):
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Start date cannot be later than end date"
+        )
+
+    return get_filtered_appointments(
+        db,
+        status=status_filter,
+        start_date=start_date,
+        end_date=end_date,
+        page=page,
+        size=size
     )
 
 

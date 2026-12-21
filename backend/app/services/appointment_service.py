@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.models.appointment import Appointment
 from app.models.time_slot import TimeSlot
 from app.schemas.appointment import AppointmentCreate
-
+from datetime import date
 
 def book_appointment(
     db: Session,
@@ -149,3 +149,43 @@ def reschedule_appointment(
     except IntegrityError:
         db.rollback()
         raise ValueError("New time slot is already booked")
+
+def get_filtered_appointments(
+    db: Session,
+    status: str | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    page: int = 1,
+    size: int = 10
+):
+    query = (
+        select(Appointment)
+        .options(joinedload(Appointment.slot))
+        .join(Appointment.slot)
+    )
+
+    if status:
+        query = query.where(
+            Appointment.status == status
+        )
+
+    if start_date:
+        query = query.where(
+            TimeSlot.slot_date >= start_date
+        )
+
+    if end_date:
+        query = query.where(
+            TimeSlot.slot_date <= end_date
+        )
+
+    offset = (page - 1) * size
+
+    query = (
+        query
+        .order_by(TimeSlot.slot_date.desc())
+        .offset(offset)
+        .limit(size)
+    )
+
+    return db.scalars(query).unique().all()

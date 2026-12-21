@@ -9,6 +9,8 @@ from app.models.doctor import Doctor
 from app.models.time_slot import TimeSlot
 from app.schemas.time_slot import TimeSlotCreate
 
+from app.models.appointment import Appointment
+from app.schemas.time_slot import TimeSlotUpdate
 
 def create_slots(
     db: Session,
@@ -99,3 +101,78 @@ def get_doctor_slots(
     ).all()
 
     return slots
+
+def get_slot_by_id(db: Session, slot_id: int):
+
+    slot = db.scalar(
+        select(TimeSlot).where(
+            TimeSlot.id == slot_id
+        )
+    )
+
+    if slot is None:
+        raise LookupError("Time slot not found")
+
+    return slot
+
+def update_slot(
+    db: Session,
+    slot_id: int,
+    slot_data: TimeSlotUpdate
+):
+    slot = db.scalar(
+        select(TimeSlot).where(
+            TimeSlot.id == slot_id
+        )
+    )
+
+    if slot is None:
+        raise LookupError("Time slot not found")
+
+    existing_appointment = db.scalar(
+        select(Appointment).where(
+            Appointment.slot_id == slot_id,
+            # Appointment.status == "booked"
+        )
+    )
+
+    if existing_appointment is not None:
+        raise ValueError(
+            "Cannot update a  time slot with appointment history"
+        )
+
+    slot.start_time = slot_data.start_time
+    slot.end_time = slot_data.end_time
+
+    db.commit()
+    db.refresh(slot)
+
+    return slot
+
+
+def delete_slot(db: Session, slot_id: int):
+
+    slot = db.scalar(
+        select(TimeSlot).where(
+            TimeSlot.id == slot_id
+        )
+    )
+
+    if slot is None:
+        raise LookupError("Time slot not found")
+
+    existing_appointment = db.scalar(
+        select(Appointment).where(
+            Appointment.slot_id == slot_id
+        )
+    )
+
+    if existing_appointment is not None:
+        raise ValueError(
+            "Cannot delete a time slot with appointment history"
+        )
+
+    db.delete(slot)
+    db.commit()
+
+    return slot
