@@ -54,8 +54,8 @@ class TimeSlot(Base):
         back_populates="time_slots"
     )
 
-    appointment: Mapped[Appointment | None] = relationship(
-        back_populates="slot", uselist=False
+    appointments: Mapped[list[Appointment]] = relationship(
+        back_populates="slot"
     )
 
     __table_args__ = (

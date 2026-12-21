@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from app.models.user import User
 from app.core.dependencies import require_role
@@ -21,6 +21,7 @@ from app.models.doctor import Doctor
 from app.models.appointment import Appointment
 from app.schemas.appointment import AppointmentResponse
 from app.models.time_slot import TimeSlot
+# from fastapi import APIRouter, Depends, HTTPException, status,
 
 
 router = APIRouter(
@@ -54,10 +55,31 @@ def add_doctor(
     "/",
     response_model=list[DoctorResponse]
 )
+
 def read_all_doctors(
+    specialization : str | None = Query(default=None),
+    name : str | None = Query(default=None),
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=10, ge=1, le=50),
+    sort_by: str = Query(
+    default="name",
+    pattern="^(name|specialization|consultation_fee)$"
+    ),
+    order: str = Query(
+    default="asc",
+    pattern="^(asc|desc)$"
+    ),
     db: Session = Depends(get_db)
 ):
-    return get_all_doctors(db)
+    return get_all_doctors(
+        db,
+        specialization= specialization,
+        name=name ,
+        page=page,
+        size= size,
+        sort_by = sort_by,
+        order = order                    
+    )
 
 
 @router.get(

@@ -1,12 +1,13 @@
 import bcrypt
 
-from sqlalchemy import select
+from sqlalchemy import select , asc, desc
+
 from sqlalchemy.orm import Session , selectinload
 
 from app.models.user import User
 from app.models.doctor import Doctor
 from app.schemas.doctor import DoctorCreate , DoctorUpdate
-
+ 
 def create_doctor(db: Session, doctor_data: DoctorCreate):
 
     # Step 1: Check whether email already exists
@@ -60,11 +61,55 @@ def create_doctor(db: Session, doctor_data: DoctorCreate):
         db.rollback()
         raise
 
-def get_all_doctors(db: Session):
+def get_all_doctors(
+    db: Session,
+    specialization: str | None = None,
+    name: str | None = None,
+    page : int = 1,
+    size : int = 10,
+    sort_by: str = "name",
+    order: str = "asc"
+):
 
-    doctors = db.scalars(
-        select(Doctor).options(selectinload(Doctor.user))
-    ).all()
+    query = select(Doctor).options(
+        selectinload(Doctor.user)
+    )
+
+    # Filter doctors by specialization
+    if specialization:
+        query = query.where(
+            Doctor.specialization.ilike(specialization)
+        )
+
+    # Search doctors by name
+    if name:
+        query = query.join(Doctor.user).where(
+            User.name.ilike(f"%{name}%")
+        )
+
+
+    # Apply sorting
+    if sort_by == "name":
+        query = query.join(Doctor.user)
+        sort_column = User.name
+    elif sort_by == "specialization":
+        sort_column = Doctor.specialization
+    else:
+        sort_column = Doctor.consultation_fee
+
+    if order == "desc":
+        query = query.order_by(desc(sort_column), asc(Doctor.id))
+    else:
+        query = query.order_by(asc(sort_column), asc(Doctor.id))    
+
+
+    # Calculate how many records to skip
+    offset = (page - 1) * size
+
+    # Apply pagination
+    query = query.offset(offset).limit(size)
+
+    doctors = db.scalars(query).all()
 
     return doctors
 

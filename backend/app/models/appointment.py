@@ -62,7 +62,7 @@ class Appointment(Base):
     )
 
     slot: Mapped[TimeSlot] = relationship(
-        back_populates="appointment"
+        back_populates="appointments"
     )
 
     patient: Mapped[User] = relationship(
