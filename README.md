@@ -13,3 +13,10 @@
 MediSlot is a Clinic Appointment Booking System, where users / patients will be booking slots for an appointment with Doctors, and Doctors will view their own Schedule, Admin will maintain the records of both patients and doctors. This mainly avoids the use of paper writings and double bookings.
 
 
+### Why is the slot cache TTL short?
+
+I used a short TTL of **30 seconds** for the slot cache because doctor availability can change frequently when patients book, cancel, or reschedule appointments.
+
+If the cache stays for a long time, users might see outdated slot information. A short TTL helps keep the slot information fresh.
+
+
