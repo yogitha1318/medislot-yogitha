@@ -12,6 +12,16 @@ from app.schemas.time_slot import TimeSlotCreate
 from app.models.appointment import Appointment
 from app.schemas.time_slot import TimeSlotUpdate
 
+from app.core.cache import TTLCache
+
+slot_cache = TTLCache()
+
+SLOT_CACHE_TTL = 30  # 30 seconds
+
+def clear_doctor_slot_cache(doctor_id: int, slot_date):
+    cache_key = f"slots:{doctor_id}:{slot_date}"
+    slot_cache.delete(cache_key)
+
 def create_slots(
     db: Session,
     doctor_id: int,
@@ -70,6 +80,11 @@ def create_slots(
         for slot in new_slots:
             db.refresh(slot)
 
+        clear_doctor_slot_cache(
+            doctor_id,
+            slot_data.slot_date
+        )
+
         return new_slots
 
     except IntegrityError:
@@ -84,13 +99,24 @@ def get_doctor_slots(
     doctor_id: int,
     slot_date
 ):
+
+    cache_key = f"slots:{doctor_id}:{slot_date}"
+
+    # Step 1: Check cache
+    cached_slots = slot_cache.get(cache_key)
+
+    if cached_slots is not None:
+        return cached_slots
+
+    # Step 2: Verify doctor exists
     doctor = db.scalar(
         select(Doctor).where(Doctor.id == doctor_id)
     )
 
     if doctor is None:
         raise LookupError("Doctor not found")
-
+    
+    # Step 3: Fetch slots from database
     slots = db.scalars(
         select(TimeSlot)
         .where(
@@ -99,6 +125,13 @@ def get_doctor_slots(
         )
         .order_by(TimeSlot.start_time)
     ).all()
+
+    # Step 4: Store slots in cache
+    slot_cache.set(
+        cache_key,
+        slots,
+        SLOT_CACHE_TTL
+    )
 
     return slots
 
@@ -147,6 +180,11 @@ def update_slot(
     db.commit()
     db.refresh(slot)
 
+    clear_doctor_slot_cache(
+        slot.doctor_id,
+        slot.slot_date
+    )
+
     return slot
 
 
@@ -174,5 +212,10 @@ def delete_slot(db: Session, slot_id: int):
 
     db.delete(slot)
     db.commit()
+
+    clear_doctor_slot_cache(
+        slot.doctor_id,
+        slot.slot_date
+    )
 
     return slot

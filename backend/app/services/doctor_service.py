@@ -7,7 +7,13 @@ from sqlalchemy.orm import Session , selectinload
 from app.models.user import User
 from app.models.doctor import Doctor
 from app.schemas.doctor import DoctorCreate , DoctorUpdate
- 
+
+from app.core.cache import TTLCache
+
+doctor_cache = TTLCache()
+
+DOCTOR_CACHE_TTL = 600  # 10 minutes
+
 def create_doctor(db: Session, doctor_data: DoctorCreate):
 
     # Step 1: Check whether email already exists
@@ -55,6 +61,8 @@ def create_doctor(db: Session, doctor_data: DoctorCreate):
         # Step 9: Refresh doctor data
         db.refresh(new_doctor)
 
+        doctor_cache.clear()
+
         return new_doctor
 
     except Exception:
@@ -70,6 +78,21 @@ def get_all_doctors(
     sort_by: str = "name",
     order: str = "asc"
 ):
+
+    cache_key = (
+        f"doctors:"
+        f"{specialization}:"
+        f"{name}:"
+        f"{page}:"
+        f"{size}:"
+        f"{sort_by}:"
+        f"{order}"
+    )
+
+    cached_doctors = doctor_cache.get(cache_key)
+
+    if cached_doctors is not None:
+        return cached_doctors
 
     query = select(Doctor).options(
         selectinload(Doctor.user)
@@ -110,6 +133,13 @@ def get_all_doctors(
     query = query.offset(offset).limit(size)
 
     doctors = db.scalars(query).all()
+
+    doctor_cache.set(
+        cache_key,
+        doctors,
+        DOCTOR_CACHE_TTL
+    )
+
 
     return doctors
 
@@ -168,6 +198,7 @@ def update_doctor(
     try:
         db.commit()
         db.refresh(doctor)
+        doctor_cache.clear()
 
     except Exception:
         db.rollback()
@@ -182,6 +213,7 @@ def delete_doctor(db: Session, doctor_id: int):
     try:
         db.delete(doctor)
         db.commit()
+        doctor_cache.clear()
 
     except Exception:
         db.rollback()

@@ -8,6 +8,8 @@ from app.models.time_slot import TimeSlot
 from app.schemas.appointment import AppointmentCreate
 from datetime import date
 
+from app.services.slot_service import clear_doctor_slot_cache
+
 def book_appointment(
     db: Session,
     patient_id: int,
@@ -39,10 +41,22 @@ def book_appointment(
         reason=appointment_data.reason
     )
 
+    # Save slot details before committing
+    doctor_id = slot.doctor_id
+    slot_date = slot.slot_date
+
+
     try:
         db.add(appointment)
         db.commit()
         db.refresh(appointment)
+
+        # Clear cached slots after successful booking
+        clear_doctor_slot_cache(
+            doctor_id,
+            slot_date
+        )
+
 
         return db.scalar(
             select(Appointment)
@@ -85,10 +99,28 @@ def cancel_appointment(
     if appointment.status != "booked":
         raise ValueError("Only booked appointments can be cancelled")
 
+    # Get the slot details before cancellation
+    slot = db.scalar(
+        select(TimeSlot).where(
+            TimeSlot.id == appointment.slot_id
+        )
+    )
+    if slot is None:
+        raise LookupError("Time slot not found")
+
+    doctor_id = slot.doctor_id
+    slot_date = slot.slot_date
+
     appointment.status = "cancelled"
 
     db.commit()
     db.refresh(appointment)
+    
+    # Clear cached slots after successful cancellation
+    clear_doctor_slot_cache(
+        doctor_id,
+        slot_date
+    )
 
     return appointment
 
@@ -112,6 +144,17 @@ def reschedule_appointment(
     if appointment.status != "booked":
         raise ValueError("Only booked appointments can be rescheduled")
 
+     # Get old slot details
+    old_slot = db.scalar(
+        select(TimeSlot).where(
+            TimeSlot.id == appointment.slot_id
+        )
+    )
+
+    if old_slot is None:
+        raise LookupError("Old time slot not found")
+
+
     new_slot = db.scalar(
         select(TimeSlot).where(
             TimeSlot.id == new_slot_id
@@ -134,11 +177,30 @@ def reschedule_appointment(
     if existing_appointment is not None:
         raise ValueError("New time slot is already booked")
 
+    # Save old and new slot details
+    old_doctor_id = old_slot.doctor_id
+    old_slot_date = old_slot.slot_date
+
+    new_doctor_id = new_slot.doctor_id
+    new_slot_date = new_slot.slot_date
+
     appointment.slot_id = new_slot_id
 
     try:
         db.commit()
         db.refresh(appointment)
+
+         # Clear old slot cache
+        clear_doctor_slot_cache(
+            old_doctor_id,
+            old_slot_date
+        )
+
+        # Clear new slot cache
+        clear_doctor_slot_cache(
+            new_doctor_id,
+            new_slot_date
+        )
 
         return db.scalar(
             select(Appointment)
