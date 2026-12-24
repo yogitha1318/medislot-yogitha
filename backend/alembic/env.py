@@ -11,10 +11,18 @@ from alembic import context
 # access to the values within the .ini file in use.
 config = context.config
 
-config.set_main_option(
-    "sqlalchemy.url",
-    settings.database_url.replace("%", "%%")
-)
+# config.set_main_option(
+#     "sqlalchemy.url",
+#     settings.database_url.replace("%", "%%")
+# )
+
+database_url = config.get_main_option("sqlalchemy.url")
+
+if not database_url or database_url.startswith("driver://"):
+    config.set_main_option(
+        "sqlalchemy.url",
+        settings.database_url.replace("%", "%%")
+    )
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

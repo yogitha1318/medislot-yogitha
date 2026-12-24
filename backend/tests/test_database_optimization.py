@@ -106,3 +106,5 @@ def test_bulk_slot_creation_rolls_back_on_integrity_error():
     db.add_all.assert_called_once()
     db.commit.assert_called_once()
     db.rollback.assert_called_once()
+
+
