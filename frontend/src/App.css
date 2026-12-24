@@ -1,0 +1,86 @@
+
+/* Main page */
+#root {
+    width: 100%;
+}
+
+/* Navbar */
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 50px;
+    background-color: #0f766e;
+    color: white;
+}
+
+nav h2 {
+    margin: 0;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 25px;
+    font-size: 16px;
+}
+
+/* Main content */
+main {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+#doctors h1 {
+    color: #134e4a;
+    margin-bottom: 30px;
+}
+
+/* Doctor cards */
+.doctor-list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.doctor-card {
+    width: 250px;
+    padding: 25px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    background-color: white;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.doctor-card h3 {
+    color: #0f766e;
+}
+
+.doctor-card button {
+    background-color: #0f766e;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* Footer */
+footer {
+    background-color: #134e4a;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 40px;
+}
+
+.page-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}

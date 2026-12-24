@@ -1,0 +1,22 @@
+
+/* Apply consistent sizing to all elements */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Basic page styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f8fafc;
+    color: #1f2937;
+    min-width: 320px;
+    min-height: 100vh;
+}
+
+/* React root container */
+#root {
+    width: 100%;
+    min-height: 100vh;
+}
