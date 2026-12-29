@@ -1,14 +1,39 @@
 
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
 function Navbar() {
+    const { user, isAuthenticated, logout } = useAuth();
+    const navigate = useNavigate();
+
+    function handleLogout() {
+        logout();
+        navigate("/login");
+    }
+
     return (
         <nav>
             <h2>MediSlot</h2>
 
             <div>
-                <a href="/">Home</a>
-                <a href="#doctors">Doctors</a>
-                <a href="#appointments">Appointments</a>
+                <Link to="/">Home</Link>
+                <Link to="/doctors">Doctors</Link>
+                <Link to="/appointments">Appointments</Link>
                 <a href="#contact">Contact</a>
+
+                {isAuthenticated ? (
+                    <>
+                        <span>Welcome, {user.name}</span>
+                        <button onClick={handleLogout}>
+                            Logout
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <Link to="/login">Login</Link>
+                        <Link to="/register">Register</Link>
+                    </>
+                )}
             </div>
         </nav>
     );

@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { registerUser } from "../services/api";
 
 function Register() {
   const [name, setName] = useState("");
@@ -10,20 +11,76 @@ function Register() {
 
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+
     setError("");
     setMessage("");
 
+    // Step 1: Frontend validation
     if (!name || !email || !password) {
       setError("Please fill in all fields");
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setError("Enter a valid email address");
-    } else if (password.length < 8) {
+      return;
+    }
+
+    if (password.length < 8) {
       setError("Password must contain at least 8 characters");
-    } else {
-      setMessage("Registration form submitted successfully!");
+      return;
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      setError("Password must contain an uppercase letter");
+      return;
+    }
+
+    if (!/[a-z]/.test(password)) {
+      setError("Password must contain a lowercase letter");
+      return;
+    }
+
+    if (!/[0-9]/.test(password)) {
+      setError("Password must contain a digit");
+      return;
+    }
+
+    if (!/[^a-zA-Z0-9]/.test(password)) {
+      setError("Password must contain a special character");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      // Step 2: Send registration details to backend
+      const userData = await registerUser({
+        name,
+        email,
+        password,
+        role,
+      });
+
+      // Step 3: Display success message
+      setMessage("Registration successful! Please log in.");
+
+      // Step 4: Clear form fields
+      setName("");
+      setEmail("");
+      setPassword("");
+      setRole("patient");
+
+    } catch (err) {
+      // Display backend error
+      setError(err.message);
+
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -65,7 +122,9 @@ function Register() {
           <option value="doctor">Doctor</option>
         </select>
 
-        <button type="submit">Register</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Registering..." : "Register"}
+        </button>
       </form>
 
       {error && <p className="error">{error}</p>}
