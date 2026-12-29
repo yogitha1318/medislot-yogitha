@@ -1,5 +1,6 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 import Layout from "./Layout";
 
@@ -21,11 +22,49 @@ function App() {
           <Route path="/" element={<Navigate to="/login" />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/doctors" element={<FindDoctor />} />
-          <Route path="/doctors/:doctorId/slots" element={<DoctorSlots />} />
-          <Route path="/appointments" element={<MyAppointments />} />
-          <Route path="/doctor/schedule" element={<DoctorSchedule />} />
-          <Route path="/admin/doctors" element={<ManageDoctors />} />
+
+          {/* Patient routes */}
+          <Route path="/doctors" element={
+            <ProtectedRoute allowedRoles={["patient"]}>
+            <FindDoctor />
+            </ProtectedRoute>} />
+          <Route
+            path="/doctors/:doctorId/slots"
+            element={
+              <ProtectedRoute allowedRoles={["patient"]}>
+                <DoctorSlots />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/appointments"
+            element={
+              <ProtectedRoute allowedRoles={["patient"]}>
+                <MyAppointments />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Doctor route */}
+          <Route
+            path="/doctor/schedule"
+            element={
+              <ProtectedRoute allowedRoles={["doctor"]}>
+                <DoctorSchedule />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Admin route */}
+          <Route
+            path="/admin/doctors"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <ManageDoctors />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </Layout>
     </BrowserRouter>
