@@ -5,7 +5,6 @@ import Footer from "./components/Footer";
 function Layout({ children }) {
     return (
         <div className="page-layout">
-            
             {/* Displays the navigation bar at the top. */}
             <Navbar />
 
@@ -13,7 +12,7 @@ function Layout({ children }) {
                 {children}
             </main>
 
-            <Footer />
+            <Footer />   
         </div>
     );
 }
