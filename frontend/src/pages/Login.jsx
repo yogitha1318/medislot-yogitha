@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
@@ -8,14 +8,35 @@ function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [remainingSeconds, setRemainingSeconds] = useState(null);
 
   const navigate = useNavigate();
   const { login } = useAuth();
+
+  // Update lockout countdown every second
+  useEffect(() => {
+    if (remainingSeconds === null || remainingSeconds <= 0) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setRemainingSeconds((previous) =>
+        previous <= 1 ? 0 : previous - 1
+      );
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [remainingSeconds]);
+
+  // Convert seconds into MM:SS format
+  const minutes = Math.floor((remainingSeconds || 0) / 60);
+  const seconds = (remainingSeconds || 0) % 60;
 
   async function handleSubmit(e) {
     e.preventDefault();
 
     setError("");
+    setRemainingSeconds(null);
 
     if (!email || !password) {
       setError("Please fill in all fields");
@@ -44,6 +65,11 @@ function Login() {
 
     } catch (err) {
       setError(err.message);
+
+      // Check whether account is locked
+      if (err.status === 423) {
+        setRemainingSeconds(err.remainingSeconds ?? 900);
+      }
 
     } finally {
       setLoading(false);
@@ -77,6 +103,19 @@ function Login() {
       </form>
 
       {error && <p className="error">{error}</p>}
+
+      {remainingSeconds !== null && remainingSeconds > 0 && (
+        <p className="error">
+          Time remaining: {String(minutes).padStart(2, "0")}:
+          {String(seconds).padStart(2, "0")}
+        </p>
+      )}
+
+      {remainingSeconds === 0 && (
+        <p>
+          Lockout period has ended. You can try logging in again.
+        </p>
+      )}
 
       <p className="auth-link">
         Don't have an account? <Link to="/register">Register</Link>

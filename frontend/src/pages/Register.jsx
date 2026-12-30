@@ -13,6 +13,49 @@ function Register() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Check password requirements
+  const passwordChecks = [
+    {
+      label: "At least 8 characters",
+      valid: password.length >= 8,
+    },
+    {
+      label: "One uppercase letter",
+      valid: /[A-Z]/.test(password),
+    },
+    {
+      label: "One lowercase letter",
+      valid: /[a-z]/.test(password),
+    },
+    {
+      label: "One digit",
+      valid: /[0-9]/.test(password),
+    },
+    {
+      label: "One special character",
+      valid: /[^a-zA-Z0-9]/.test(password),
+    },
+  ];
+
+  // Calculate password strength
+  const strength = passwordChecks.filter(
+    (check) => check.valid
+  ).length;
+
+  let strengthLabel = "Very weak";
+  let strengthColor = "#dc2626";
+
+  if (strength >= 5) {
+    strengthLabel = "Strong";
+    strengthColor = "#16a34a";
+  } else if (strength >= 3) {
+    strengthLabel = "Medium";
+    strengthColor = "#d97706";
+  } else if (strength >= 1) {
+    strengthLabel = "Weak";
+    strengthColor = "#dc2626";
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
 
@@ -59,7 +102,7 @@ function Register() {
       setLoading(true);
 
       // Step 2: Send registration details to backend
-      const userData = await registerUser({
+      await registerUser({
         name,
         email,
         password,
@@ -76,7 +119,6 @@ function Register() {
       setRole("patient");
 
     } catch (err) {
-      // Display backend error
       setError(err.message);
 
     } finally {
@@ -112,6 +154,54 @@ function Register() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Create password"
         />
+
+        {/* Live password strength meter */}
+        {password.length > 0 && (
+          <div style={{ marginTop: "10px", marginBottom: "15px" }}>
+            <p style={{ fontWeight: "bold", marginBottom: "8px" }}>
+              Password strength: {strengthLabel}
+            </p>
+
+            <div style={{
+              display: "flex",
+              gap: "5px",
+              marginBottom: "10px"
+            }}>
+              {passwordChecks.map((check, index) => (
+                <div
+                  key={index}
+                  style={{
+                    flex: 1,
+                    height: "7px",
+                    borderRadius: "5px",
+                    backgroundColor: check.valid
+                      ? strengthColor
+                      : "#ddd"
+                  }}
+                />
+              ))}
+            </div>
+
+            <ul style={{
+              listStyle: "none",
+              padding: 0,
+              margin: 0,
+              fontSize: "13px"
+            }}>
+              {passwordChecks.map((check, index) => (
+                <li
+                  key={index}
+                  style={{
+                    color: check.valid ? "#16a34a" : "#dc2626",
+                    marginBottom: "4px"
+                  }}
+                >
+                  {check.valid ? "✓" : "✗"} {check.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <label>Role</label>
         <select

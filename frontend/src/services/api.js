@@ -16,7 +16,16 @@ async function apiRequest(endpoint, options = {}) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.detail || "Something went wrong");
+    const error = new Error(
+      typeof data.detail === "string" 
+      ? data.detail
+      : data.detail?.message || "Something went wrong"
+
+    );
+    error.status = response.status;
+    error.remainingSeconds = data.detail?.remaining_seconds;
+    throw error;
+    // throw new Error(data.detail || "Something went wrong");
   }
 
   return data;
