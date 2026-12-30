@@ -56,3 +56,58 @@ export function getCurrentUser(token) {
     },
   });
 }
+
+
+// Get all doctors (with pagination and filters)
+export function getDoctors(params = {}, token) {
+  const queryParams = new URLSearchParams(params).toString();
+
+  return apiRequest(`/doctors/?${queryParams}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+// Get doctor by ID
+export function getDoctorById(doctorId, token) {
+  return apiRequest(`/doctors/${doctorId}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+// Create doctor
+export function createDoctor(doctorData, token) {
+  return apiRequest("/doctors/", {
+    method: "POST",
+    body: JSON.stringify(doctorData),
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+// Update doctor
+export function updateDoctor(doctorId, doctorData, token) {
+  return apiRequest(`/doctors/${doctorId}`, {
+    method: "PUT",
+    body: JSON.stringify(doctorData),
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+// Delete doctor
+export function deleteDoctor(doctorId, token) {
+  return apiRequest(`/doctors/${doctorId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
