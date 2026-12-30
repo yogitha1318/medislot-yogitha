@@ -23,7 +23,7 @@ function Navbar() {
 
                 {isAuthenticated ? (
                     <>
-                        <span>Welcome, {user.name}</span>
+                        <span className="welcome-message">Welcome, {user.name}</span>
                         <button onClick={handleLogout}>
                             Logout
                         </button>

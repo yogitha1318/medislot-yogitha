@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from app.core.config import settings
 
+from fastapi.middleware.cors import CORSMiddleware
+
 from app.routers import doctors
 from app.routers import auth
 from app.routers import slots, appointments
@@ -8,6 +10,14 @@ from app.routers import slots, appointments
 app = FastAPI(
     title=settings.app_name,
     debug=settings.debug
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(auth.router)

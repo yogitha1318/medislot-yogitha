@@ -62,11 +62,20 @@ def login(
     )
 
     # Check whether account is locked
-    if user == "locked":
+    if isinstance(user,dict) and user.get("status")== "locked":
         raise HTTPException(
-            status_code=status.HTTP_423_LOCKED,
-            detail="Account is locked. Please try again after 15 minutes."
+            status_code= status.HTTP_423_LOCKED,
+            detail={
+                "message":"Account is locked",
+                "remaining_seconds": user["remaining_seconds"]
+            }
         )
+    # if user == "locked":
+    #     raise HTTPException(
+    #         status_code=status.HTTP_423_LOCKED,
+    #         detail="Account is locked. Please try again after 15 minutes."
+    #     )
+
 
     # Check invalid credentials
     if user is None:

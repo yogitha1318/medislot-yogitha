@@ -116,6 +116,12 @@ nav a {
 nav a:hover {
   text-decoration: underline;
 }
+.welcome-message {
+  color: #ffeb3b;
+  font-weight: bold;
+  margin-left: 25px;
+  font-size: 16px;
+}
 
 /* MAIN CONTENT */
 main {

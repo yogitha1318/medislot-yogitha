@@ -2,6 +2,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+import math
+
 from app.models.user import User
 from app.schemas.auth import RegisterRequest
 from app.core.security import hash_password, verify_password
@@ -64,7 +66,15 @@ def authenticate_user(db : Session , email: str, password :str):
             locked_until = locked_until.replace(tzinfo=timezone.utc)
 
         if current_time < locked_until:
-            return "locked"
+            remaining_seconds= math.ceil(
+                (locked_until - current_time).total_seconds()
+            )
+
+            return {
+                "status":"locked",
+                "remaining_seconds" : remaining_seconds
+            }
+            
 
         # Lockout expired: reset old attempts
         user.failed_attempts = 0
@@ -83,7 +93,14 @@ def authenticate_user(db : Session , email: str, password :str):
         db.commit()
 
         if user.locked_until is not None:
-            return "locked"
+            remaining_seconds= math.ceil(
+                (user.locked_until - current_time).total_seconds()
+            )
+            return {
+                "status":"locked",
+                "remaining_seconds": remaining_seconds
+            }
+            # return "locked"
         
         return None
 
