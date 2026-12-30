@@ -12,7 +12,8 @@ class DoctorCreate(BaseModel):
         "General",
         "Dental",
         "ENT",
-        "Skin"
+        "Skin",
+        "Child"
     ] 
     consultation_fee : Decimal = Field (gt=0)
 
