@@ -1,54 +1,126 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { getDoctorSlots, bookAppointment } from "../services/api";
 
 function DoctorSlots() {
+
+  const { doctorId } = useParams();
+  const { token } = useAuth();
+
   const [date, setDate] = useState("");
+  const [slots, setSlots] = useState([]);
   const [slot, setSlot] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  function handleSubmit(e) {
+  useEffect(() => {
+  async function fetchSlots() {
+    try {
+      setLoading(true);
+      setError("");
+      setSlots([]);
+      setSlot("");
+
+      const data = await getDoctorSlots(doctorId, date, token);
+
+      setSlots(data);
+    } catch (err) {
+      setError(err.message || "Failed to load time slots");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (doctorId && date && token) {
+    fetchSlots();
+  } else {
+    setSlots([]);
+    setLoading(false);
+  }
+}, [doctorId, date, token]);
+
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!date || !slot) {
       setMessage("Please select a date and time slot");
-    } else {
-      setMessage("Appointment booking submitted successfully!");
+      return;
+    }
+
+    try {
+     setLoading(true);
+     setError("");
+     setMessage("");
+
+      const response = await bookAppointment(
+        { slot_id: Number(slot) },
+        token
+      );
+
+     setMessage("Appointment booked successfully!");
+
+     setSlot("");
+
+    // Refresh available slots
+      const updatedSlots = await getDoctorSlots(doctorId, date, token);
+      setSlots(updatedSlots);
+
+    } catch (err) {
+      setError(err.message || "Failed to book appointment");
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
-    <div className="page">
-      <h2>Doctor Slots & Booking</h2>
+  <div className="page">
+    <h2>Doctor Slots & Booking</h2>
 
-      <h3>Dr. Rahul</h3>
-      <p>Specialization: Cardiology</p>
+    <label>Select Appointment Date</label>
+    <input
+      type="date"
+      value={date}
+      min={new Date().toISOString().split("T")[0]}
+      onChange={(e) => setDate(e.target.value)}
+    />
 
-      <form onSubmit={handleSubmit}>
-        <label>Select Appointment Date</label>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
+    {loading && <p>Loading available slots...</p>}
 
-        <label>Select Time Slot</label>
-        <select
-          value={slot}
-          onChange={(e) => setSlot(e.target.value)}
-        >
-          <option value="">Select a slot</option>
-          <option value="10:00 AM">10:00 AM</option>
-          <option value="11:00 AM">11:00 AM</option>
-          <option value="02:00 PM">02:00 PM</option>
-          <option value="04:00 PM">04:00 PM</option>
-        </select>
+    {error && <p className="error-message">{error}</p>}
 
-        <button type="submit">Book Appointment</button>
-      </form>
+    <form onSubmit={handleSubmit}>
 
-      {message && <p>{message}</p>}
-    </div>
-  );
+      <label>Select Time Slot</label>
+
+      {!loading && !error && date && slots.length === 0 && (
+        <p>No available slots for this date.</p>
+      )}
+
+      {slots.map((availableSlot) => (
+        <div key={availableSlot.id}>
+          <label>
+           <input
+             type="radio"
+             name="slot"
+             value={availableSlot.id}
+              checked={slot === String(availableSlot.id)}
+              onChange={(e) => setSlot(e.target.value)}
+           />
+
+           {availableSlot.start_time} - {availableSlot.end_time}
+         </label>
+       </div>
+      ))}
+
+      <button type="submit">Book Appointment</button>
+    </form>
+
+    {message && <p>{message}</p>}
+  </div>
+);
 }
 
 export default DoctorSlots;

@@ -16,10 +16,22 @@ function Navbar() {
             <h2>MediSlot</h2>
 
             <div>
-                <Link to="/">Home</Link>
-                <Link to="/doctors">Doctors</Link>
-                <Link to="/appointments">Appointments</Link>
-                <a href="#contact">Contact</a>
+                {isAuthenticated && user.role === "patient" && (
+                    <>
+                       <Link to="/doctors">Find Doctors</Link>
+                       <Link to="/appointments">My Appointments</Link>
+                    </>
+                )}
+
+                {isAuthenticated && user.role === "doctor" && (
+                   <Link to="/doctor/schedule">My Schedule</Link>
+                )}
+
+                {isAuthenticated && user.role === "admin" && (
+                    <Link to="/admin/doctors">Manage Doctors</Link>
+                )}
+
+                <Link to="/contact">Contact</Link>
 
                 {isAuthenticated ? (
                     <>

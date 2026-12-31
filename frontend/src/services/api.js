@@ -111,3 +111,35 @@ export function deleteDoctor(doctorId, token) {
     },
   });
 }
+
+// Get Doctor SLots
+export function getDoctorSlots(doctorId, slotDate, token) {
+  return apiRequest(
+    `/doctors/${doctorId}/slots?slot_date=${slotDate}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+}
+
+export function bookAppointment(appointmentData, token) {
+  return apiRequest("/appointments/", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(appointmentData),
+  });
+}
+
+export function getMyAppointments(token) {
+  return apiRequest("/appointments/me", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}

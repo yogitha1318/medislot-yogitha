@@ -10,6 +10,7 @@ function Layout({ children }) {
 
             <main>
                 {children}
+                
             </main>
 
             <Footer />   
