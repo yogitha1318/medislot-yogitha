@@ -119,9 +119,15 @@ def get_doctor_slots(
     # Step 3: Fetch slots from database
     slots = db.scalars(
         select(TimeSlot)
+        .outerjoin(
+            Appointment,
+            (Appointment.slot_id == TimeSlot.id)
+            & (Appointment.status == "booked")
+        )
         .where(
             TimeSlot.doctor_id == doctor_id,
-            TimeSlot.slot_date == slot_date
+            TimeSlot.slot_date == slot_date,
+           Appointment.id.is_(None)
         )
         .order_by(TimeSlot.start_time)
     ).all()

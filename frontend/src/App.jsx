@@ -2,6 +2,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+import { lazy, Suspense } from "react";
+
 import Layout from "./Layout";
 
 import Login from "./pages/Login";
@@ -10,7 +12,9 @@ import FindDoctor from "./pages/FindDoctor";
 import DoctorSlots from "./pages/DoctorSlots";
 import MyAppointments from "./pages/MyAppointments";
 import DoctorSchedule from "./pages/DoctorSchedule";
-import ManageDoctors from "./pages/ManageDoctors";
+import Contact from "./pages/Contact";
+// import ManageDoctors from "./pages/ManageDoctors";
+const ManageDoctors = lazy(() => import("./pages/ManageDoctors"));
 
 import "./App.css";
 
@@ -18,6 +22,7 @@ function App() {
   return (
     <BrowserRouter>
       <Layout>
+        <Suspense fallback={<p>Loading page...</p>}>
         <Routes>
           <Route path="/" element={<Navigate to="/login" />} />
           <Route path="/login" element={<Login />} />
@@ -56,6 +61,8 @@ function App() {
             }
           />
 
+          <Route path="/contact" element={<Contact />} />
+
           {/* Admin route */}
           <Route
             path="/admin/doctors"
@@ -66,6 +73,7 @@ function App() {
             }
           />
         </Routes>
+        </Suspense>
       </Layout>
     </BrowserRouter>
   );
